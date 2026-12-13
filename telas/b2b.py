@@ -24,11 +24,7 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
     st.markdown(f"{p_txt}{sub_local} ({s_l['CidadeCompleta']})")
 
     if s_l['Observação'] and s_l['Observação'] != "Sem detalhes.":
-        st.markdown(f"""
-            <div style="background-color: #16222F !important; border-left: 4px solid #3B82F6 !important; padding: 0.75rem 1rem !important; border-radius: 6px !important; margin-bottom: 12px !important; color: #FFFFFF !important; font-size: 14px !important;">
-                💬 <i>Relato:</i> "{s_l['Observação']}"
-            </div>
-        """, unsafe_allow_html=True)
+        st.info(f"💬 *Relato:* \"{s_l['Observação']}\"")
 
     c_morador_s = str(c_morador).strip()
     is_ok_w = c_morador_s != "" and c_morador_s != "None"
@@ -37,7 +33,7 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
         msg_enc = urllib.parse.quote(
             f"Olá! Temos {nm} disponível no quarteirão!")
         link_final_wa = f"https://wa.me{c_morador_s}?text={msg_enc}"
-        html_wa = f'<a href="{link_final_wa}" target="_blank" style="text-decoration: none !important;"><div style="display: inline-block !important; background-color: #1E293B !important; color: #FFFFFF !important; border: 1px solid #25D366 !important; font-weight: bold !important; padding: 0.5rem 1rem !important; border-radius: 8px !important; margin-bottom: 12px !important; font-size: 14px !important; cursor: pointer !important;">📱 Falar no WhatsApp</div></a>'
+        html_wa = f'<a href="{link_final_wa}" target="_blank" style="text-decoration: none;"><button class="btn-whatsapp-blindado">📱 Falar no WhatsApp</button></a>'
         st.markdown(html_wa, unsafe_allow_html=True)
     else:
         st.markdown(
@@ -75,6 +71,37 @@ def renderizar(supabase):
         }
         div[data-baseweb="select"] div {
             color: #FFFFFF !important;
+        }
+        /* Trava o fundo da caixa st.info (Relato) para um tom acima do preto em qualquer celular */
+        div[data-testid="stAlert"] {
+            background-color: #1C232E !important;
+            border: 1px solid #2D3748 !important;
+            border-left: 4px solid #3B82F6 !important;
+            color: #FFFFFF !important;
+        }
+        div[data-testid="stAlert"] p {
+            color: #FFFFFF !important;
+        }
+        /* Trava a aparência de botão físico no celular e no notebook */
+        .btn-whatsapp-blindado {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            background-color: #1F242D !important;
+            color: #FFFFFF !important;
+            border: 1px solid #3E4656 !important;
+            border-radius: 8px !important;
+            padding: 0.45rem 1rem !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            margin-bottom: 10px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+        .btn-whatsapp-blindado:hover {
+            border-color: #25D366 !important;
+            background-color: #262C36 !important;
         }
         </style>
     """, unsafe_allow_html=True)
