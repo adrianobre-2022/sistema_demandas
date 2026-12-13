@@ -23,13 +23,10 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
     p_txt = '🔥 **SEU ESTABELECIMENTO:** ' if is_dono_vazio else '📍 **Captado no concorrente:** '
     st.markdown(f"{p_txt}{sub_local} ({s_l['CidadeCompleta']})")
 
-    # 🎨 CAIXA DE RELATO IDÊNTICA AO NOTEBOOK (Trava o fundo azul-chumbo escuro #1B2838 no celular)
     if s_l['Observação'] and s_l['Observação'] != "Sem detalhes.":
-        st.markdown(f"""
-            <div style="background-color: #1B2838 !important; border-radius: 8px !important; padding: 0.85rem 1rem !important; margin-bottom: 12px !important; color: #FFFFFF !important; font-size: 14px !important; display: flex !important; align-items: center !important; gap: 8px !important;">
-                <span>💬</span> <span><i>Relato:</i> "{s_l['Observação']}"</span>
-            </div>
-        """, unsafe_allow_html=True)
+        obs_limpa = str(s_l['Observação']).strip()
+        st.markdown(
+            f'<div class="caixa-relato-cliente">💬 <i>Relato:</i> "{obs_limpa}"</div>', unsafe_allow_html=True)
 
     c_morador_s = str(c_morador).strip()
     is_ok_w = c_morador_s != "" and c_morador_s != "None"
@@ -37,7 +34,9 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
     if is_ok_w:
         msg_enc = urllib.parse.quote(
             f"Olá! Temos {nm} disponível no quarteirão!")
-        link_final_wa = f"https://wa.me{c_morador_s}?text={msg_enc}"
+        num_wa = c_morador_s if c_morador_s.startswith(
+            "55") else f"55{c_morador_s}"
+        link_final_wa = f"https://wa.me{num_wa}?text={msg_enc}"
         html_wa = f'<a href="{link_final_wa}" target="_blank" style="text-decoration: none;"><button class="btn-whatsapp-blindado">📱 Falar no WhatsApp</button></a>'
         st.markdown(html_wa, unsafe_allow_html=True)
     else:
@@ -76,6 +75,17 @@ def renderizar(supabase):
         }
         div[data-baseweb="select"] div {
             color: #FFFFFF !important;
+        }
+        .caixa-relato-cliente {
+            background-color: #1A1A1A !important;
+            border: 1px solid #333333 !important;
+            border-left: 4px solid #3B82F6 !important;
+            border-radius: 8px !important;
+            padding: 0.75rem 1rem !important;
+            margin-top: 6px !important;
+            margin-bottom: 12px !important;
+            color: #FFFFFF !important;
+            font-size: 14px !important;
         }
         .btn-whatsapp-blindado {
             -webkit-appearance: none !important;
