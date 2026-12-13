@@ -4,18 +4,13 @@ import datetime
 import urllib.parse
 import time
 
-# 📄 SOLUÇÃO REAL: GERADOR DE RELATÓRIO VIA CSV COMPATÍVEL COM IMPRESSÃO EXCEL/PDF
-
 
 @st.cache_data
 def converter_dados_para_relatorio(df_aba):
     try:
-        # Transforma os dados em formato CSV legível por qualquer dispositivo
         return df_aba[["O que Falta", "Categoria", "Local/Referência", "CidadeCompleta", "Dias"]].to_csv(index=False).encode('utf-8')
     except:
         return b""
-
-# 📱 COMPONENTE MORADOR COM WHATSAPP COMPACTO ORIGINAL RESTAURADO
 
 
 def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
@@ -27,8 +22,13 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
 
     p_txt = '🔥 **SEU ESTABELECIMENTO:** ' if is_dono_vazio else '📍 **Captado no concorrente:** '
     st.markdown(f"{p_txt}{sub_local} ({s_l['CidadeCompleta']})")
+
     if s_l['Observação'] and s_l['Observação'] != "Sem detalhes.":
-        st.info(f"💬 *Relato:* \"{s_l['Observação']}\"")
+        st.markdown(f"""
+            <div style="background-color: #16222F !important; border-left: 4px solid #3B82F6 !important; padding: 0.75rem 1rem !important; border-radius: 6px !important; margin-bottom: 12px !important; color: #FFFFFF !important; font-size: 14px !important;">
+                💬 <i>Relato:</i> "{s_l['Observação']}"
+            </div>
+        """, unsafe_allow_html=True)
 
     c_morador_s = str(c_morador).strip()
     is_ok_w = c_morador_s != "" and c_morador_s != "None"
@@ -36,13 +36,12 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
     if is_ok_w:
         msg_enc = urllib.parse.quote(
             f"Olá! Temos {nm} disponível no quarteirão!")
-        # 🔥 API WA.ME BLINDADA E SEPARADA POR BARRAS
         link_final_wa = f"https://wa.me{c_morador_s}?text={msg_enc}"
-        html_wa = f'<a href="{link_final_wa}" target="_blank"><button style="background-color: #25D366 !important; color: white !important; font-weight: bold !important; border: none !important; padding: 0.5rem 1rem !important; border-radius: 8px !important; width: auto !important; margin-bottom: 10px; font-size: 14px; cursor: pointer;">📱 Falar no WhatsApp</button></a>'
+        html_wa = f'<a href="{link_final_wa}" target="_blank" style="text-decoration: none !important;"><div style="display: inline-block !important; background-color: #1E293B !important; color: #FFFFFF !important; border: 1px solid #25D366 !important; font-weight: bold !important; padding: 0.5rem 1rem !important; border-radius: 8px !important; margin-bottom: 12px !important; font-size: 14px !important; cursor: pointer !important;">📱 Falar no WhatsApp</div></a>'
         st.markdown(html_wa, unsafe_allow_html=True)
     else:
         st.markdown(
-            "<div class='botao-contato-vazio-v'>⚠️ sem número de contato</div>", unsafe_allow_html=True)
+            "<div style='color: #888888; font-size: 13px; margin-bottom: 10px;'>⚠️ sem número de contato</div>", unsafe_allow_html=True)
 
     if is_dono_vazio:
         id_conf = f"confirma_baixa_{sub_id}"
@@ -64,7 +63,6 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
 
 
 def renderizar(supabase):
-    # 🎨 INJEÇÃO DE CSS: Força as caixas de seleção (selectbox) a respeitarem o fundo escuro do tema
     st.markdown("""
         <style>
         div[data-baseweb="popover"] ul {
@@ -84,7 +82,6 @@ def renderizar(supabase):
     loja_alvo_prioridade = "Mercadinho Do Bairro"
     p_cli = st.session_state.perfil_cliente
 
-    # ⬅️ BARRA NATIVA DE DESCONEXÃO (LOGOFF)
     col_nav1, _ = st.columns(2)
     with col_nav1:
         if st.button("⬅️ Sair do Painel (Logoff)", key="btn_voltar_com_nativo_v", use_container_width=True):
@@ -102,7 +99,6 @@ def renderizar(supabase):
     termo_busca = st.text_input(label="Refinar por palavra-chave:",
                                 placeholder="Digite para filtrar...", key="input_busca_painel").strip()
 
-    # 🛠️ MÓDULO EXCLUSIVO DO ADMIN MESTRE
     if p_cli == "admin":
         st.markdown(
             "<h3 style='text-align: center;'>🛠️ Cadastro de Assinantes (ERP)</h3>", unsafe_allow_html=True)
@@ -134,7 +130,6 @@ def renderizar(supabase):
             if resposta_clientes.data:
                 df_clientes = pd.DataFrame(resposta_clientes.data)
 
-                # 🔥 CONEXÃO DA FIAÇÃO DO FILTRO (Filtra a lista do ERP Admin por palavra-chave)
                 if termo_busca:
                     filtro_admin = df_clientes["nome_estabelecimento"].str.contains(termo_busca, case=False, na=False) | \
                         df_clientes["perfil_segmento"].str.contains(
@@ -155,7 +150,6 @@ def renderizar(supabase):
                                 plano_cont = st.selectbox("Plano Contratado:", ["Bronze", "Prata", "Ouro"], index=[
                                                           "Bronze", "Prata", "Ouro"].index(cli.get("plano_contratado", "Ouro")), key=f"plan_{c_id}")
 
-                            # 💾 SALVAR ALTERAÇÕES ORIGINAL (ALINHADO)
                             if st.button("💾 Salvar Alterações", key=f"save_{c_id}", use_container_width=True):
                                 supabase.table("clientes_b2b").update(
                                     {"status_pagamento": status_pag, "plano_contratado": plano_cont}).eq("id", c_id).execute()
@@ -163,9 +157,8 @@ def renderizar(supabase):
                                 time.sleep(0.5)
                                 st.rerun()
 
-                            st.write("")  # Espaçador
+                            st.write("")
 
-                            # 🗑️ NOVO: BOTÃO DE EXCLUSÃO DOUBLE-CHECK PERFEITAMENTE INDENTADO NO FLUXO
                             id_conf_del = f"confirma_del_{c_id}"
                             if id_conf_del not in st.session_state:
                                 st.session_state[id_conf_del] = False
@@ -196,7 +189,6 @@ def renderizar(supabase):
                         "ℹ️ Nenhum estabelecimento correspondente encontrado para a palavra-chave.")
         except:
             pass
-    # 🏪 PERFIS DE VAREJO / COMERCIANTES GERAIS
     else:
         try:
             resposta_bruta = supabase.table("relatos_escassez").select(
@@ -305,7 +297,6 @@ def renderizar(supabase):
                         df_f_aba['É_Minha_Loja'] = df_f_aba['Local/Referência'].apply(
                             lambda x: 1 if x == loja_alvo_prioridade else 0)
 
-                        # 📄 IMPRESSÃO REAL: Exportação estável de dados com correção de contraste visual
                         dados_relatorio = converter_dados_para_relatorio(
                             df_f_aba)
                         if dados_relatorio:
@@ -321,7 +312,6 @@ def renderizar(supabase):
                                         background-color: #404040 !important;
                                         color: #FFFFFF !important;
                                         border-color: #00803B !important;
-                                        color: #FFFFFF !important;
                                     }
                                     </style>
                                 """, unsafe_allow_html=True)
@@ -350,9 +340,8 @@ def renderizar(supabase):
                                 f'<div class="bloco-lista-premium"><span class="{c_tag}">{l_tag} • {int(linha["V_Total"])} Pedidos</span><b style="color: #FFFFFF; font-size: 16px;">📦 {i_nome}</b><div style="margin-top: 0.5rem; color: #aaaaaa; font-size: 13px;">⏱️ Alerta ativo há {linha["M_Idade"]} dias</div></div>', unsafe_allow_html=True)
 
                             for _, s_l in df_f_aba[df_f_aba['O que Falta'] == i_nome].drop_duplicates(subset=["ID"]).iterrows():
-                                idx_tab_geral = num_aba
                                 desenhar_morador(
-                                    s_l, i_nome, idx_tab_geral, supabase, loja_alvo_prioridade)
+                                    s_l, i_nome, num_aba, supabase, loja_alvo_prioridade)
                     else:
                         st.info(
                             "ℹ️ Nenhum registro ativo encontrado para esta aba.")

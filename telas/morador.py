@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import time
-import random  # 🔀 NOVO: Biblioteca para embaralhar os registros
+import random
 from core.database import obter_pegada_digital
 
 
@@ -36,7 +36,6 @@ def renderizar(supabase):
         st.write("")
         st.markdown("### 🏆 Impactos Recentes no Bairro")
         try:
-            # CONSULTA DINÂMICA COMPLETA: Puxa os dados reais de relatos atendidos direto do Supabase
             resolvidos = supabase.table("relatos_escassez").select("item_solicitado, sub_segmento, locais_destino(nome_exibicao, regiao_cidade)").eq(
                 "status", "Atendido").limit(50).execute()
 
@@ -48,16 +47,12 @@ def renderizar(supabase):
                             " 0123456789").strip().title()
                         lista_impactos.append({
                             "item": item_limpo_vitrine,
-                            # 🔥 TRATAMENTO COMPATÍVEL: Ignora maiúsculas/minúsculas
                             "nicho": str(item.get("sub_segmento", "Geral")).strip().lower(),
                             "local": item["locais_destino"]["nome_exibicao"].strip().title(),
                             "cidade_exibicao": item["locais_destino"]["regiao_cidade"].strip()
                         })
 
-                # 🔀 MÁGICA TÉCNICA: Embaralha a lista de dados coletada para quebrar a sequência repetitiva
                 random.shuffle(lista_impactos)
-
-                # Selecionamos apenas os 15 primeiros itens após o embaralhamento para exibir
                 exibicao_final = lista_impactos[:15]
                 df_imp = pd.DataFrame(exibicao_final)
 
@@ -77,7 +72,6 @@ def renderizar(supabase):
                     for _, l_imp in df_imp.iterrows():
                         n_nicho = l_imp['nicho']
 
-                        # 🔥 ADAPTAÇÃO DINÂMICA: Verifica os nichos de forma robusta e limpa
                         if "supermercado" in n_nicho or "mercado" in n_nicho or "varejo" in n_nicho:
                             icone, acao = "🛒 Varejo Alimentar:", "repôs o estoque de"
                         elif "saude" in n_nicho or "saúde" in n_nicho or "farmacia" in n_nicho:
@@ -111,7 +105,7 @@ def renderizar(supabase):
             texto_feedback = "Novo comércio ou serviço local?"
             l_i, p_i = "Qual comércio falta no bairro? *", "Ex: Sapataria, lavanderia..."
             l_l, p_l = "Em qual rua ou ponto? *", "Ex: Avenida Principal..."
-            l_c, t_e = "Deixar contato, caso reponham? (Opcional)", "Serviço Local / Novo Extabelecimento"
+            l_c, t_e = "Deixar contato, caso reponham? (Opcional)", "Serviço Local / Novo Estabelecimento"
         elif aba == "infra":
             texto_feedback = "Infraestrutura ou zeladoria pública?"
             l_i, p_i = "Qual problema de infraestrutura pública? *", "Ex: Falha na iluminação..."
@@ -141,26 +135,48 @@ def renderizar(supabase):
                 "🔍 SINALIZAR ESTA FALTA", use_container_width=True)
 
         if botao_enviar:
+            palavras_bloqueadas = [
+                "porra", "caralho", "puta", "merda", "buceta", "pinto", "rola", "cu",
+                "viado", "arrombado", "fdp", "corno", "otario", "idiota", "lixo",
+                "porn", "sexo", "xxx", "teste", "asdf", "1234"
+            ]
+            texto_completo_check = f"{item_solicitado} {local_ocorrencia} {observacao_usuario or ''}".lower(
+            )
+            contem_ofensa = any(p in texto_completo_check.split() or (
+                len(p) > 3 and p in texto_completo_check) for p in palavras_bloqueadas)
+
             if not regiao_final or regiao_final.strip() == "":
                 st.error(
                     "⚠️ O campo '📍 Região/Cidade da falta:' é obrigatório para registrar a carência.")
             elif not item_solicitado or not local_ocorrencia:
                 st.error(
                     "⚠️ Por favor, preencha o item que falta e o local da ocorrência.")
+            elif len(item_solicitado.strip()) < 3:
+                st.error(
+                    "⚠️ Por favor, digite o nome completo do produto ou serviço.")
+            elif contem_ofensa:
+                st.error(
+                    "🚫 Conteúdo bloqueado: utilize apenas termos adequados e reais para sinalizar carências no bairro.")
             else:
                 try:
                     hash_disp = obter_pegada_digital()
+
+                    checagem_spam = supabase.table("relatos_escassez").select("id").eq(
+                        "pegada_digital", hash_disp).eq("status", "Pendente").execute()
+                    if checagem_spam.data and len(checagem_spam.data) >= 3:
+                        st.warning(
+                            "⏳ Você já possui 3 solicitações ativas aguardando atendimento. Aguarde a baixa dos lojistas para enviar novas.")
+                        st.stop()
+
                     texto_regiao = regiao_final.strip()
                     local_fmt = local_ocorrencia.strip().title()
 
-                    # 1. Cria ou valida a localidade na tabela de apoio
                     l_data = supabase.table("locais_destino").insert(
                         {"nome_exibicao": local_fmt, "regiao_cidade": texto_regiao, "regiao_estado": "SP"}).execute()
                     l_id = l_data.data[0]["id"] if (
                         l_data and l_data.data and len(l_data.data) > 0) else None
 
                     if l_id:
-                        # 🔥 MAPEAMENTO DO NICHO COMPOSTO: Garante compatibilidade estrita com a checagem da roleta
                         sub_seg_map = "Supermercado" if aba == "produto" else (
                             "Serviços" if aba == "servico" else "Infraestrutura")
 
@@ -175,7 +191,6 @@ def renderizar(supabase):
                             "pegada_digital": hash_disp
                         }
 
-                        # 2. Insere a carência ativa com status Pendente vinculada à tabela oficial
                         supabase.table("relatos_escassez").insert(
                             payload_relato).execute()
                         st.success(
