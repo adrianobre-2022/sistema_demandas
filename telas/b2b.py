@@ -36,7 +36,7 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
             f"Olá! Temos {nm} disponível no quarteirão!")
         num_wa = c_morador_s if c_morador_s.startswith(
             "55") else f"55{c_morador_s}"
-        link_final_wa = f"https://wa.me{num_wa}?text={msg_enc}"
+        link_final_wa = "https://wa.me" + num_wa + "?text=" + msg_enc
         html_wa = f'<a href="{link_final_wa}" target="_blank" style="text-decoration: none;"><button class="btn-whatsapp-blindado">📱 Falar no WhatsApp</button></a>'
         st.markdown(html_wa, unsafe_allow_html=True)
     else:
