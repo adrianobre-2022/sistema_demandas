@@ -23,8 +23,13 @@ def desenhar_morador(s_l, nm, num_aba, supabase, loja_alvo):
     p_txt = '🔥 **SEU ESTABELECIMENTO:** ' if is_dono_vazio else '📍 **Captado no concorrente:** '
     st.markdown(f"{p_txt}{sub_local} ({s_l['CidadeCompleta']})")
 
+    # 🎨 CAIXA DE RELATO IDÊNTICA AO NOTEBOOK (Trava o fundo azul-chumbo escuro #1B2838 no celular)
     if s_l['Observação'] and s_l['Observação'] != "Sem detalhes.":
-        st.info(f"💬 *Relato:* \"{s_l['Observação']}\"")
+        st.markdown(f"""
+            <div style="background-color: #1B2838 !important; border-radius: 8px !important; padding: 0.85rem 1rem !important; margin-bottom: 12px !important; color: #FFFFFF !important; font-size: 14px !important; display: flex !important; align-items: center !important; gap: 8px !important;">
+                <span>💬</span> <span><i>Relato:</i> "{s_l['Observação']}"</span>
+            </div>
+        """, unsafe_allow_html=True)
 
     c_morador_s = str(c_morador).strip()
     is_ok_w = c_morador_s != "" and c_morador_s != "None"
@@ -72,17 +77,6 @@ def renderizar(supabase):
         div[data-baseweb="select"] div {
             color: #FFFFFF !important;
         }
-        /* Trava o fundo da caixa st.info (Relato) para um tom acima do preto em qualquer celular */
-        div[data-testid="stAlert"] {
-            background-color: #1C232E !important;
-            border: 1px solid #2D3748 !important;
-            border-left: 4px solid #3B82F6 !important;
-            color: #FFFFFF !important;
-        }
-        div[data-testid="stAlert"] p {
-            color: #FFFFFF !important;
-        }
-        /* Trava a aparência de botão físico no celular e no notebook */
         .btn-whatsapp-blindado {
             -webkit-appearance: none !important;
             appearance: none !important;
